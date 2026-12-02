@@ -40,12 +40,5 @@ public class ChatClientConfig {
                 .build();
     }
 //
-    /**
-     * adaas
-     * sad
-     * a
-     * sda
-     * sda
-     *
-     */
+
 }
