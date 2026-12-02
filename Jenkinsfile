@@ -12,6 +12,11 @@ pipeline{
         )
     }
 
+    environment{
+        API_TOKEN  = credentials('practice-api-token')
+        DOCKER_IMAGE = 'bimbim0100/user-service'
+    }
+
     stages{
         
         stage('Environment'){
@@ -48,14 +53,73 @@ pipeline{
                 ]) {
 
                     sh '''
-                        echo "Using Docker account: $DOCKER_USER"
-
-                        test -n "$DOCKER_TOKEN"
+                         echo "$DOCKER_TOKEN" | docker login --username "$DOCKER_USER" --password-stdin
                     '''
 
                 }
 
             }
+        }
+        stage('Docker Build') {
+
+            steps {
+
+                sh '''
+                    docker build \
+                        -t "$DOCKER_IMAGE:$BUILD_NUMBER" \
+                        -t "$DOCKER_IMAGE:latest" \
+                        .
+                '''
+
+            }
+
+        }
+
+        stage('Verify Docker Image') {
+
+            steps {
+
+                sh '''
+                    docker image inspect \
+                        "$DOCKER_IMAGE:$BUILD_NUMBER"
+
+                    docker images "$DOCKER_IMAGE"
+                '''
+
+            }
+
+        }
+
+        stage('Docker Push') {
+
+            steps {
+
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-creds',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_TOKEN'
+                    )
+                ]) {
+
+                    sh '''
+                        set +x
+
+                        echo "$DOCKER_TOKEN" |
+                        docker login \
+                            --username "$DOCKER_USER" \
+                            --password-stdin
+
+                        docker push "$DOCKER_IMAGE:$BUILD_NUMBER"
+                        docker push "$DOCKER_IMAGE:latest"
+
+                        docker logout
+                    '''
+
+                }
+
+            }
+
         }
 
     }

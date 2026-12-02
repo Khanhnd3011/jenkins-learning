@@ -38,7 +38,11 @@ public class SecurityConfig {
     JwtAuthenticationFilter jwtAuthenticationFilter;
     JsonMapper jsonMapper;
 
-
+    String [] PUBLIC_ENDPOINT = {
+            "/api/v1/ai/**",
+            "/api/v1/auth/**",
+            "/api/v1/redis/**"
+    };
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -46,8 +50,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/auth/**").permitAll()
-                        .requestMatchers("/api/v1/redis/**").permitAll()
+                        .requestMatchers(PUBLIC_ENDPOINT).permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(authenticationEntryPoint())

@@ -34,4 +34,5 @@ class CalculateServiceImplTest {
 
         assertEquals(7, result);
     }
+
 }
